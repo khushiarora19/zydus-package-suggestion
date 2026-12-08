@@ -1,0 +1,317 @@
+{
+  "note": "Analysis only - no data was deleted or modified. 'exclude' = recommended to skip in the engine. Counts are out of 600 packages in package_list.json.",
+  "scope_decision_by_user": "exclude SURGICAL, DAY_CARE, ZHV, ZHAN and employee-only corporate packages; keep MEDICAL and radiology packages",
+  "filters_applied_in_order": [
+    {
+      "id": "F1a",
+      "field": "packageCategoryCode",
+      "rule": "== 'SURGICAL'",
+      "action": "exclude",
+      "count_standalone": 358,
+      "count_removed_by_this_step": 358,
+      "example": {
+        "packageId": "1156",
+        "packageCode": "ENTPKG0004",
+        "packageName": "TONSILLECTOMY",
+        "packageTypeCode": "VARIABLE",
+        "packageTypeName": "Variable",
+        "packageCategoryCode": "SURGICAL",
+        "packageCategoryName": "Surgical",
+        "applicableGenderCode": "BOTH",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 2,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 0,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "F1b",
+      "field": "packageCategoryCode",
+      "rule": "== 'DAY_CARE'",
+      "action": "exclude",
+      "count_standalone": 12,
+      "count_removed_by_this_step": 12,
+      "example": {
+        "packageId": "525",
+        "packageCode": "GYNPKG0039",
+        "packageName": "1st & 2nd IVF Cycle",
+        "packageTypeCode": "FIXED",
+        "packageTypeName": "Fixed",
+        "packageCategoryCode": "DAY_CARE",
+        "packageCategoryName": "Day Care",
+        "applicableGenderCode": "BOTH",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 1,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 330000,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "F2a",
+      "field": "packageName / packageCode",
+      "rule": "contains 'ZHV' (other Zydus unit)",
+      "action": "exclude",
+      "count_standalone": 3,
+      "count_removed_by_this_step": 3,
+      "example": {
+        "packageId": "496",
+        "packageCode": "HCP0000339",
+        "packageName": "STANDARD  WELLNESS ZHV",
+        "packageTypeCode": "FIXED",
+        "packageTypeName": "Fixed",
+        "packageCategoryCode": "HEALTH_CHECKUP",
+        "packageCategoryName": "Health Checkup",
+        "applicableGenderCode": "BOTH",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 1,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 1500,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      },
+      "all_matches": [
+        "CTSPKG0007",
+        "HCP0000359",
+        "HCP0000339"
+      ]
+    },
+    {
+      "id": "F2b",
+      "field": "packageName / packageCode",
+      "rule": "contains 'ZHAN' (other Zydus unit)",
+      "action": "exclude",
+      "count_standalone": 6,
+      "count_removed_by_this_step": 6,
+      "example": {
+        "packageId": "1999",
+        "packageCode": "ZHCP0000152",
+        "packageName": "ZHAN_GUJARAT GAS LIMITED HEALTH CHECKUP MALE",
+        "packageTypeCode": "FIXED",
+        "packageTypeName": "Fixed",
+        "packageCategoryCode": "HEALTH_CHECKUP",
+        "packageCategoryName": "Health Checkup",
+        "applicableGenderCode": "FEMALE",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 1,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 3000,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      },
+      "all_matches": [
+        "HCPA16022023",
+        "HCPA20022023",
+        "ZHCP0000153",
+        "ZHCP0000152",
+        "ZHCP0000131",
+        "ZHCP0000130"
+      ]
+    },
+    {
+      "id": "F3a",
+      "field": "packageName",
+      "rule": "names an employer/client (ITC, NSE, BPCL, Adani, Reliance, Mizuho, RBI/Visit Health, ...) - employee-only plans",
+      "action": "exclude",
+      "count_standalone": 146,
+      "count_removed_by_this_step": 137,
+      "example": {
+        "packageId": "1142",
+        "packageCode": "HCP0000186",
+        "packageName": "ITC HOTEL DIVISION- PLAN B (36-45 YEARS MALE)",
+        "packageTypeCode": "VARIABLE",
+        "packageTypeName": "Variable",
+        "packageCategoryCode": "HEALTH_CHECKUP",
+        "packageCategoryName": "Health Checkup",
+        "applicableGenderCode": "FEMALE",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 1,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 9600,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "F3b",
+      "field": "packageName",
+      "rule": "Zydus-internal employee plans (pre-employment, annual check-up, staff screening, Hospira, Corporate Park)",
+      "action": "exclude",
+      "count_standalone": 7,
+      "count_removed_by_this_step": "included in F3a count",
+      "example": {
+        "packageId": "42",
+        "packageCode": "HCP0000007",
+        "packageName": "ZYDUS PRE EMPLOYMENT HEALTH CHECKUP",
+        "packageTypeCode": "FIXED",
+        "packageTypeName": "Fixed",
+        "packageCategoryCode": "HEALTH_CHECKUP",
+        "packageCategoryName": "Health Checkup",
+        "applicableGenderCode": "BOTH",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 1,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 0,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "total_packages": 600,
+    "removed_F1": 370,
+    "removed_F2_after_F1": 9,
+    "removed_F3_after_F1_F2": 137,
+    "total_removed": 516,
+    "remaining": 84,
+    "overlaps": "5 corporate packages are also SURGICAL; 4 ZHAN packages are also corporate - counted once, at the first filter that catches them"
+  },
+  "kept_on_purpose": [
+    {
+      "theme": "packageCategoryCode == 'MEDICAL'",
+      "count": 1,
+      "example": {
+        "packageId": "491",
+        "packageCode": "ENTPKG0017",
+        "packageName": "VERTIGO PACKAGE",
+        "packageTypeCode": "VARIABLE",
+        "packageTypeName": "Variable",
+        "packageCategoryCode": "MEDICAL",
+        "packageCategoryName": "Medical Management",
+        "applicableGenderCode": "BOTH",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 1,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 12000,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      }
+    },
+    {
+      "theme": "radiology-only packages (all components RADIOLOGY) - kept per your decision",
+      "count": 8,
+      "example": {
+        "packageId": "740",
+        "packageCode": "CTSPKG0001",
+        "packageName": "PAN SCAN A",
+        "packageTypeCode": "VARIABLE",
+        "packageTypeName": "Variable",
+        "packageCategoryCode": "DIAGNOSTICS",
+        "packageCategoryName": "Diagnostics",
+        "applicableGenderCode": "BOTH",
+        "applicableVisitCodes": null,
+        "multiVisitAllowed": false,
+        "allowableVisitCount": null,
+        "durationDays": 1,
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "rates": [
+          {
+            "rate": 6000,
+            "advanceAmount": 0,
+            "currency": "INR",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": null
+          }
+        ]
+      }
+    }
+  ],
+  "variables_not_used_as_filters_with_real_values": {
+    "example_record_kept": {
+      "packageId": "2184",
+      "packageCode": "HCP0000002",
+      "packageName": "SILVER WELLNESS PACKAGE",
+      "packageTypeCode": "VARIABLE",
+      "packageTypeName": "Variable",
+      "packageCategoryCode": "HEALTH_CHECKUP",
+      "packageCategoryName": "Health Checkup",
+      "applicableGenderCode": "BOTH",
+      "applicableVisitCodes": null,
+      "multiVisitAllowed": false,
+      "allowableVisitCount": null,
+      "durationDays": 1,
+      "effectiveFrom": "2020-01-01",
+      "effectiveTo": null,
+      "rates": [
+        {
+          "rate": 4450,
+          "advanceAmount": 0,
+          "currency": "INR",
+          "effectiveFrom": "2020-01-01",
+          "effectiveTo": null
+        }
+      ]
+    },
+    "packageTypeCode": "FIXED 60 / VARIABLE 540 - both occur in kept and excluded packages",
+    "applicableGenderCode": "BOTH 435 / MALE 95 / FEMALE 70 - code appears inverted vs name; verify with HIS team before use (e.g. HCP0000003 'GOLD WELLNESS PACKAGE(FEMALE)' has applicableGenderCode = MALE)",
+    "applicableVisitCodes / allowableVisitCount / effectiveTo": "null for all 600",
+    "effectiveFrom": "2020-01-01 for all 600"
+  }
+}

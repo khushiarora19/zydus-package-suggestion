@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZYONE Smart Order Intelligence</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --line:#dfe3ea; --ink:#1d2433; --mute:#5b6476;
+    --brand:#1f5fbf; --brand-soft:#e8f0fc;
+    --ok:#1b7a43; --ok-soft:#e5f4ea; --warn:#9a5b00; --warn-soft:#fdf2dc;
+    --err:#b42318; --err-soft:#fdeceb; --neutral-soft:#eef0f4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header.top{display:flex;gap:16px;align-items:center;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+  header.top h1{font-size:15px;margin:0}
+  header.top .note{color:var(--mute);font-size:12px}
+  nav.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 18px;background:#fff;border-bottom:1px solid var(--line)}
+  nav.tabs button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+  nav.tabs button[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  main{padding:14px 18px;max-width:1440px;margin:0 auto}
+  .banner{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:8px 12px;border:1px dashed #b7bfcc;border-radius:6px;background:#fafbfc;color:var(--mute);margin-bottom:10px}
+  .banner b{color:var(--ink)}
+  .ws{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+  .card h2{font-size:13px;margin:0;padding:9px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .search{flex:0 1 300px;min-width:240px}
+  .basket{flex:999 1 560px;min-width:0}
+  .pad{padding:10px 12px}
+  label.f{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
+  input[type=text]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--neutral-soft);color:var(--mute)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);background:#fafbfc;font-weight:600}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr.total td{font-weight:700;background:#fafbfc}
+  .dept{font-size:11px;color:var(--mute)}
+  .pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;white-space:nowrap}
+  .p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)}
+  .p-err{background:var(--err-soft);color:var(--err)} .p-neu{background:var(--neutral-soft);color:var(--mute)}
+  .p-brand{background:var(--brand-soft);color:var(--brand)}
+  .basket-body{display:flex;gap:0;flex-wrap:wrap}
+  .basket-lines{flex:999 1 420px;min-width:0}
+  .strip{flex:1 1 260px;border-left:1px solid var(--line);background:#fbfcfe}
+  .strip .hd{padding:9px 12px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--brand);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+  .kv{display:flex;justify-content:space-between;gap:8px;padding:5px 12px}
+  .kv span:first-child{color:var(--mute)}
+  .big{font-size:15px;font-weight:700}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer;color:var(--ink);min-height:34px}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.ghost{border-color:transparent;color:var(--brand)}
+  .footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line)}
+  .muted{color:var(--mute)} .small{font-size:11px}
+  .callout{margin:8px 12px;padding:7px 10px;border-radius:6px;font-size:12px}
+  .callout.warn{background:var(--warn-soft);color:var(--warn)}
+  .callout.info{background:var(--brand-soft);color:var(--brand)}
+  .anno{margin-top:12px;padding:10px 12px;border-left:3px solid var(--brand);background:#fff;border-radius:4px;color:var(--mute);font-size:12px}
+  .anno b{color:var(--ink)}
+  /* drawer */
+  .stage{position:relative;min-height:620px;overflow:hidden;border-radius:8px}
+  .stage .under{filter:grayscale(.3);opacity:.45;pointer-events:none}
+  .drawer{position:absolute;top:0;right:0;bottom:0;width:75%;min-width:320px;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(20,30,50,.12);display:flex;flex-direction:column}
+  .drawer .dh{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .drawer .dh h3{margin:0 0 3px;font-size:15px}
+  .drawer .db{padding:12px 14px;overflow:auto;flex:1}
+  .drawer .df{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+  .scroll{overflow-x:auto}
+  .cmp th:not(:first-child),.cmp td:not(:first-child){text-align:right}
+  .cmp td:first-child{color:var(--mute)}
+  .cmp .best{background:#f2f8f4}
+  .cmp tr.hl td{font-weight:700;color:var(--ink)}
+  .x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--mute);width:34px;height:34px}
+  .billrow td{background:#fafbfc}
+  .child td:first-child{padding-left:30px}
+  .chk{display:flex;align-items:center;gap:6px}
+  section[hidden]{display:none}
+
+  /* live screen */
+  .results{margin-top:6px;max-height:420px;overflow:auto}
+  .results button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:7px 4px;font:inherit;cursor:pointer;color:var(--ink)}
+  .results button:hover{background:var(--brand-soft)}
+  .results b{font-weight:500;white-space:nowrap}
+  .empty{padding:24px 12px;color:var(--mute);text-align:center}
+  .btn:disabled{opacity:.5;cursor:default}
+  .kind{padding:9px 12px 4px;font-size:15px;font-weight:700}
+  .dot{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;margin-left:6px;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok);font-size:11px;font-weight:700}
+  .group td{background:#fafbfc;font-weight:700;color:var(--mute);font-size:11px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Smart Order Intelligence — CPOE mockup</h1>
+  <span class="note">OPD cash tariff · estimates only · patient gender is not checked yet</span>
+</header>
+<nav class="tabs" role="tablist" aria-label="Screens">
+  <button role="tab" data-go="s1">1 · Live basket</button>
+  <button role="tab" data-go="s2">2 · Compare alternatives</button>
+  <button role="tab" data-go="s3">3 · Component review</button>
+  <button role="tab" data-go="s4">4 · Accepted basket</button>
+</nav>
+
+<main>
+  <div class="banner"><span><b>[Existing patient banner — unchanged]</b></span><span>OP encounter · Cash</span></div>
+
+  <!-- 1. Live basket -->
+  <section id="s1">
+    <div class="ws">
+      <div class="card search">
+        <h2>Order entry</h2>
+        <div class="pad">
+          <label class="f" for="q">Search service</label>
+          <input id="q" type="text" placeholder="Type at least 2 letters…" autocomplete="off">
+          <div class="results" id="results"></div>
+        </div>
+      </div>
+
+      <div class="card basket">
+        <h2>CPOE order basket · OP encounter <span class="pill p-neu" id="revision"></span></h2>
+        <div class="basket-body">
+          <div class="basket-lines" id="lines"></div>
+          <aside class="strip" aria-label="Smart recommendation" id="strip"></aside>
+        </div>
+        <div class="footer">
+          <span class="muted small">Advice never blocks signing</span>
+          <div style="display:flex;gap:6px"><button class="btn" disabled>Save draft</button><button class="btn primary" disabled>Sign orders</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s2" class="card"></section>   <!-- 2. Compare -->
+  <section id="s3" class="card"></section>   <!-- 3. Component review -->
+  <section id="s4" class="card"></section>   <!-- 4. Accepted basket -->
+</main>
+
+<script>
+// ---------------- What the screen remembers ----------------
+const state = {
+  basket: [],          // {code, name, department, price, qty}
+  revision: 0,         // goes up on every basket change
+  result: null,        // latest answer from the server
+  chosen: 0,           // which option is being reviewed
+  added: new Set(),    // extra tests the doctor ticked
+  accepted: false,     // was the chosen option applied?
+  signed: false,       // demo only, nothing is sent anywhere
+  dismissed: false,
+};
+
+const $ = id => document.getElementById(id);
+const money = n => "₹" + n.toLocaleString("en-IN");
+const safe = text => String(text).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bestOption = () => state.result && state.result.options[state.chosen];
+const basketTotal = () => state.basket.reduce((sum, line) => sum + (line.price || 0) * line.qty, 0);
+
+// ---------------- Describing an option ----------------
+const kindName = kind => kind === "PACKAGE" ? "Package" : "Profile";
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// e.g. "Package + Profile", "Profile + 1 individual service"
+function typeOf(option) {
+  const parts = option.bundles.map(b => kindName(b.kind)).sort();   // Package before Profile
+  if (option.items.length) parts.push(plural(option.items.length, "individual service"));
+  return parts.join(" + ");
+}
+
+// "2/2 ordered": of the tests inside the packages / profiles, how many were ordered
+function orderedShare(option) {
+  const ordered = new Set(option.bundles.flatMap(b => b.covers.map(t => t.code)));
+  const inside = new Set(option.bundles.flatMap(b => [...b.covers, ...b.extras].map(t => t.code)));
+  return inside.size ? `${ordered.size}/${inside.size} ordered` : "—";
+}
+
+const extraPill = count => count
+  ? `<span class="pill p-warn">${count} · review</span>`
+  : '<span class="pill p-neu">none</span>';
+
+// ---------------- Search ----------------
+let found = [];
+
+$("q").addEventListener("input", async () => {
+  const text = $("q").value.trim();
+  if (text.length < 2) { $("results").innerHTML = ""; return; }
+  const reply = await fetch("/services/search?q=" + encodeURIComponent(text));
+  const services = await reply.json();
+  if (text !== $("q").value.trim()) return;   // the doctor typed more meanwhile
+  found = services;
+  $("results").innerHTML = services.map((s, i) => `
+    <button data-add="${i}">
+      <span>${safe(s.name)}<div class="dept">${safe(s.department)}</div></span>
+      <b>${s.price ? money(s.price) : "no price"}</b>
+    </button>`).join("") || '<div class="empty">Nothing found</div>';
+});
+
+// ---------------- Basket ----------------
+function addService(service) {
+  const line = state.basket.find(l => l.code === service.code);
+  if (line) line.qty += 1;
+  else state.basket.push({...service, qty: 1});
+  basketChanged();
+}
+
+let timer;
+function basketChanged() {
+  state.revision += 1;
+  state.result = null;
+  state.chosen = 0;
+  state.added.clear();
+  state.accepted = false;
+  state.signed = false;
+  state.dismissed = false;
+  render();
+  clearTimeout(timer);
+  if (state.basket.length) timer = setTimeout(askEngine, 400);   // wait until the doctor stops
+}
+
+async function askEngine() {
+  const codes = state.basket.flatMap(line => Array(line.qty).fill(line.code));
+  const reply = await fetch("/recommendations/evaluate", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({revision: state.revision, codes}),
+  });
+  const answer = await reply.json();
+  if (answer.revision !== state.revision) return;   // old answer, basket has changed
+  state.result = answer;
+  render();
+}
+
+// ---------------- Screen 1 ----------------
+function renderBasket() {
+  $("revision").textContent = "Draft · revision " + state.revision;
+  if (!state.basket.length) {
+    $("lines").innerHTML = '<div class="empty">The basket is empty. Search and add a service.</div>';
+    return;
+  }
+  const rows = state.basket.map((line, i) => `
+    <tr>
+      <td>${safe(line.name)}<div class="dept">${safe(line.department)}</div></td>
+      <td class="n">${line.qty}</td>
+      <td class="n">${line.price ? money(line.price * line.qty) : '<span class="pill p-warn">no price</span>'}</td>
+      <td class="n"><button class="x" data-remove="${i}" aria-label="Remove">×</button></td>
+    </tr>`).join("");
+  $("lines").innerHTML = `
+    <table>
+      <thead><tr><th>Service</th><th class="n">Qty</th><th class="n">Estimate</th><th></th></tr></thead>
+      <tbody>${rows}
+        <tr class="total"><td>Current estimated payable</td><td></td><td class="n">${money(basketTotal())}</td><td></td></tr>
+      </tbody>
+    </table>`;
+}
+
+function warnings() {
+  const r = state.result;
+  let html = "";
+  if (r.duplicates.length)
+    html += `<div class="callout warn">Ordered twice: ${r.duplicates.map(t => safe(t.name)).join(", ")}</div>`;
+  if (r.not_evaluated.length)
+    html += `<div class="callout warn">Could not be evaluated (no price): ${r.not_evaluated.map(t => safe(t.name)).join(", ")}</div>`;
+  return html;
+}
+
+function renderStrip() {
+  const head = pill => `<div class="hd"><span>SMART RECOMMENDATION</span>${pill}</div>`;
+  const message = text => head("") + `<div class="empty">${text}</div>`;
+
+  if (!state.basket.length) { $("strip").innerHTML = message("Suggestions appear here."); return; }
+  if (!state.result) { $("strip").innerHTML = message("Checking…"); return; }
+  if (!state.result.options.length) {
+    $("strip").innerHTML = head('<span class="pill p-neu">No saving</span>') +
+      '<div class="empty">No cheaper option for this basket.</div>' + warnings();
+    return;
+  }
+  if (state.dismissed) {
+    $("strip").innerHTML = message('Dismissed for this basket.<br><button class="btn ghost" data-show>Show again</button>');
+    return;
+  }
+  const best = state.result.options[0];
+  const tag = text => `<span class="pill p-brand">${text}</span>`;
+  const parts = best.bundles.map(b => `
+      <div class="kv"><span>${tag(kindName(b.kind))} ${safe(b.name)}</span><span>${money(b.price)}</span></div>`).join("")
+    + best.items.map(i => `
+      <div class="kv"><span><span class="pill p-neu">Individual</span> ${safe(i.name)}</span><span>${money(i.price)}</span></div>`).join("");
+  const individual = best.items.length ? `<span class="dot" title="billed individually">+${best.items.length}</span>` : "";
+
+  $("strip").innerHTML = head('<span class="pill p-ok">Cheaper</span>') + `
+    <div class="kind">${typeOf(best)}</div>
+    ${parts}
+    <div class="kv"><span>Coverage</span><span>${orderedShare(best)}${individual}</span></div>
+    <div class="kv"><span>Additional (not ordered)</span>${extraPill(best.extra_count)}</div>
+    <div class="kv"><span>New total</span><span class="big">${money(best.total)}</span></div>
+    <div class="kv"><span>Estimated saving</span><span class="big" style="color:var(--ok)">${money(best.saving)} (${best.saving_percent}%)</span></div>
+    <div class="actions">
+      <button class="btn primary" data-review="0">Review &amp; Apply</button>
+      <button class="btn" data-go="s2">Compare</button>
+      <button class="btn ghost" data-dismiss>Dismiss</button>
+    </div>` + warnings();
+}
+
+// ---------------- Screen 2 ----------------
+const nothingYet = title =>
+  `<h2>${title}</h2><div class="empty">Nothing to show yet. Add services on screen 1.</div>`;
+
+function renderCompare() {
+  const r = state.result;
+  if (!r || !r.options.length) { $("s2").innerHTML = nothingYet("Compare alternatives"); return; }
+
+  const best = i => i === 0 ? "best" : "";    // option 1 is the best ranked
+  const cells = content => r.options.map((o, i) => `<td class="${best(i)}">${content(o, i)}</td>`).join("");
+  const row = (label, current, content, cls = "") =>
+    `<tr class="${cls}"><td>${label}</td><td>${current}</td>${cells(content)}</tr>`;
+  const sum = list => list.reduce((total, x) => total + x.price, 0);
+
+  $("s2").innerHTML = `
+    <h2>Compare alternatives <span class="pill p-warn">Estimate</span></h2>
+    <div class="scroll"><table class="cmp">
+      <thead><tr><th>Comparison</th><th>As ordered</th>
+        ${r.options.map((o, i) => `<th class="${best(i)}">Option ${i + 1}${i === 0 ? " · Best" : ""}</th>`).join("")}</tr></thead>
+      <tbody>
+        ${row("Recommendation", "Individual", o => typeOf(o), "hl")}
+        ${row("Packages / profiles", "—", o => o.bundles.map(b => safe(b.name)).join("<br>") || "none")}
+        ${row("Coverage of package / profile", "—", o => orderedShare(o))}
+        ${row("Services billed individually", state.basket.reduce((n, l) => n + (l.price ? l.qty : 0), 0), o => o.items.length)}
+        ${row("Additional (not ordered)", 0, o => o.extra_count)}
+        ${row("Package / profile cost", "—", o => money(sum(o.bundles)))}
+        ${row("Individual cost", money(r.current_total), o => money(sum(o.items)))}
+        ${row("Estimated total", money(r.current_total), o => money(o.total), "hl")}
+        ${row("Estimated saving", "—", o => `<span style="color:var(--ok)">${money(o.saving)}</span>`, "hl")}
+        <tr><td></td><td><button class="btn" data-go="s1">Keep current</button></td>
+          ${cells((o, i) => `<button class="btn ${i === 0 ? "primary" : ""}" data-review="${i}">Review</button>`)}</tr>
+      </tbody>
+    </table></div>
+    <div class="callout info">Ranked by lowest total, then fewest extra tests, then fewest packages.</div>`;
+}
+
+// ---------------- Screen 3 ----------------
+// Tests that come with the packages / profiles but were not ordered, each listed once
+function additionalTests(option) {
+  const tests = new Map();
+  for (const bundle of option.bundles)
+    for (const test of bundle.extras)
+      if (!tests.has(test.code)) tests.set(test.code, {...test, from: bundle.name});
+  return [...tests.values()];
+}
+
+function renderReview() {
+  const option = bestOption();
+  if (!option) { $("s3").innerHTML = nothingYet("Component review"); return; }
+
+  const group = title => `<tr class="group"><td colspan="4">${title}</td></tr>`;
+  const ordered = '<span class="pill p-brand">Ordered</span>';
+
+  let rows = group("Ordered services");
+  const listed = new Set();   // show each ordered test once
+  for (const bundle of option.bundles) {
+    for (const test of bundle.covers) {
+      if (listed.has(test.code)) continue;
+      listed.add(test.code);
+      rows += `<tr><td>${safe(test.name)}</td><td>${ordered}</td><td>${safe(bundle.name)}</td><td>Retained</td></tr>`;
+    }
+  }
+  for (const item of option.items)
+    rows += `<tr><td>${safe(item.name)}</td><td>${ordered}</td><td>Billed individually · ${money(item.price)}</td><td>Retained</td></tr>`;
+
+  const extras = additionalTests(option);
+  rows += group("Additional services in the package / profile — not ordered");
+  for (const test of extras)
+    rows += `<tr><td>${safe(test.name)}</td><td><span class="pill p-neu">Not ordered</span></td><td>${safe(test.from)}</td>
+      <td><label class="chk"><input type="checkbox" data-extra="${safe(test.code)}" ${state.added.has(test.code) ? "checked" : ""}> Order this</label></td></tr>`;
+  if (!extras.length)
+    rows += `<tr><td colspan="4" class="muted">None: ${option.bundles.map(b => safe(b.name)).join(" and ")} contains only services you ordered, so there is nothing to tick.</td></tr>`;
+
+  $("s3").innerHTML = `
+    <h2>Component review · ${typeOf(option)} <span class="pill p-warn">Estimate</span></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Service</th><th>Intent</th><th>Proposed fulfilment</th><th>Action</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    ${extras.length ? '<div class="callout info">No box is ticked for you. A ticked service is ordered at no extra charge and needs your signature.</div>' : ""}
+    <div class="footer"><button class="btn" data-go="s1">Keep originals</button><button class="btn primary" data-apply>Accept &amp; continue to sign</button></div>`;
+}
+
+// ---------------- Screen 4 ----------------
+function renderAccepted() {
+  const option = bestOption();
+  if (!option || !state.accepted) { $("s4").innerHTML = nothingYet("Accepted basket"); return; }
+
+  const status = text => state.signed ? "Signed" : text;
+  const line = (name, text, basis, price, cls = "") =>
+    `<tr class="${cls}"><td>${safe(name)}</td><td>${status(text)}</td><td>${basis}</td><td class="n">${price}</td></tr>`;
+
+  let rows = "";
+  const listed = new Set();
+  for (const bundle of option.bundles) {
+    const basis = `<span class="pill p-brand">${safe(bundle.name)}</span>`;
+    rows += `<tr class="billrow"><td colspan="3"><b>${kindName(bundle.kind)}: ${safe(bundle.name)}</b></td><td class="n"><b>${money(bundle.price)}</b></td></tr>`;
+    for (const test of bundle.covers) {
+      if (listed.has(test.code)) continue;
+      listed.add(test.code);
+      rows += line(test.name, "Draft, retained", basis, "—", "child");
+    }
+    for (const test of additionalTests(option).filter(t => t.from === bundle.name && state.added.has(t.code)))
+      rows += line(test.name, "Draft, added", basis, "—", "child");
+  }
+  for (const item of option.items)
+    rows += line(item.name, "Draft, retained", '<span class="pill p-neu">Individual tariff</span>', money(item.price));
+  for (const test of state.result.not_evaluated)
+    rows += line(test.name, "Draft, retained", '<span class="pill p-warn">Not evaluated</span>', "—");
+
+  $("s4").innerHTML = `
+    <h2>CPOE order basket · OP encounter
+      <span>${state.signed ? '<span class="pill p-ok">Signed (demo)</span>' : '<span class="pill p-ok">Grouping applied</span>'}</span></h2>
+    <table>
+      <thead><tr><th>Order</th><th>Status</th><th>Charge basis</th><th class="n">Estimate</th></tr></thead>
+      <tbody>${rows}
+        <tr class="total"><td colspan="3">Revised estimated payable <span class="muted small">(was ${money(state.result.current_total)})</span></td><td class="n">${money(option.total)}</td></tr>
+      </tbody>
+    </table>
+    ${state.signed ? '<div class="callout info">Orders signed. This is a demo: nothing is sent to the hospital system or billing.</div>' : ""}
+    <div class="footer">
+      <div style="display:flex;gap:6px">
+        ${state.signed ? "" : '<button class="btn" data-undo>Undo grouping</button>'}
+        <button class="btn" data-go="s2">View comparison</button>
+      </div>
+      <button class="btn primary" data-sign ${state.signed ? "disabled" : ""}>${state.signed ? "Signed ✓" : "Sign orders"}</button>
+    </div>`;
+}
+
+// ---------------- Screens and clicks ----------------
+let current = "s1";
+
+function show(screen) {
+  current = screen;
+  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== screen);
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.go === screen));
+}
+
+function render() {
+  renderBasket();
+  renderStrip();
+  renderCompare();
+  renderReview();
+  renderAccepted();
+  show(current);
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const data = button.dataset;
+
+  if (data.go) show(data.go);
+  if (data.add) addService(found[data.add]);
+  if (data.remove) { state.basket.splice(data.remove, 1); basketChanged(); }
+  if (data.review) { state.chosen = Number(data.review); state.added.clear(); state.accepted = false; state.signed = false; render(); show("s3"); }
+  if ("apply" in data) { state.accepted = true; render(); show("s4"); }
+  if ("undo" in data) { state.accepted = false; render(); show("s1"); }
+  if ("sign" in data) { state.signed = true; render(); }
+  if ("dismiss" in data) { state.dismissed = true; render(); }
+  if ("show" in data) { state.dismissed = false; render(); }
+});
+
+document.addEventListener("change", event => {
+  const code = event.target.dataset.extra;
+  if (!code) return;
+  if (event.target.checked) state.added.add(code);
+  else state.added.delete(code);
+  renderAccepted();
+  show(current);
+});
+
+document.addEventListener("keydown", event => { if (event.key === "Escape") show("s1"); });
+
+render();
+</script>
+</body>
+</html>
